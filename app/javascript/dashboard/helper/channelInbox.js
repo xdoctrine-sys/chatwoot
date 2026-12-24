@@ -1,6 +1,11 @@
 import { INBOX_TYPES, TWILIO_CHANNEL_MEDIUM } from 'dashboard/helper/inbox';
 
-const INSTAGRAM_CONVERSATION_TYPE = 'instagram_direct_message';
+const INSTAGRAM_COMMENT_TYPE = 'instagram_comment';
+const INSTAGRAM_CONVERSATION_TYPES = [
+  'instagram_direct_message',
+  INSTAGRAM_COMMENT_TYPE,
+];
+const PUBLIC_COMMENT_TYPES = ['facebook_comment', INSTAGRAM_COMMENT_TYPE];
 
 // Values accepted by the `messaging_app` conversation filter.
 export const MESSAGING_APPS = {
@@ -17,7 +22,13 @@ const isFacebookInboxWithInstagram = inbox =>
   inbox?.channel_type === INBOX_TYPES.FB && !!inbox.instagram_id;
 
 export const isInstagramConversation = conversation =>
-  conversation?.additional_attributes?.type === INSTAGRAM_CONVERSATION_TYPE;
+  INSTAGRAM_CONVERSATION_TYPES.includes(
+    conversation?.additional_attributes?.type
+  );
+
+/** Replies in these conversations are published under the post. */
+export const isPublicCommentConversation = conversation =>
+  PUBLIC_COMMENT_TYPES.includes(conversation?.additional_attributes?.type);
 
 /**
  * A Facebook page linked to an Instagram account receives both Messenger and

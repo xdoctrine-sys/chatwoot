@@ -40,6 +40,21 @@ RSpec.describe SendReplyJob do
       described_class.perform_now(message.id)
     end
 
+    it 'publishes replies to Facebook and Instagram comments' do
+      stub_request(:post, /graph\.facebook\.com/)
+      channel = create(:channel_facebook_page)
+      allow(MetaComments::SendReplyService).to receive(:new).and_return(process_service)
+      allow(process_service).to receive(:perform)
+
+      %w[facebook_comment instagram_comment].each do |type|
+        conversation = create(:conversation, account: channel.account, inbox: channel.inbox, additional_attributes: { type: type })
+        message = create(:message, account: channel.account, conversation: conversation)
+        described_class.perform_now(message.id)
+
+        expect(MetaComments::SendReplyService).to have_received(:new).with(message: message)
+      end
+    end
+
     it 'calls ::Twitter::SendOnTwitterService when its twitter message' do
       twitter_channel = create(:channel_twitter_profile)
       twitter_inbox = create(:inbox, channel: twitter_channel)

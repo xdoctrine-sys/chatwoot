@@ -29,6 +29,10 @@ class Channel::FacebookPage < ApplicationRecord
 
   self.table_name = 'channel_facebook_pages'
 
+  MESSAGING_WEBHOOK_FIELDS = %w[
+    messages message_deliveries message_echoes message_reads standby messaging_handovers messaging_postbacks
+  ].freeze
+
   validates :page_id, uniqueness: { scope: :account_id }
 
   after_create_commit :subscribe
@@ -46,16 +50,21 @@ class Channel::FacebookPage < ApplicationRecord
                                                           }).perform
   end
 
+  # `feed` carries the comments on the page's posts
+  def webhook_fields
+    return MESSAGING_WEBHOOK_FIELDS unless MetaComments::WebhookDispatcher.enabled?
+
+    MESSAGING_WEBHOOK_FIELDS + ['feed']
+  end
+
   def subscribe
     # ref https://developers.facebook.com/docs/messenger-platform/reference/webhook-events
     Facebook::Messenger::Subscriptions.subscribe(
       access_token: page_access_token,
-      subscribed_fields: %w[
-        messages message_deliveries message_echoes message_reads standby messaging_handovers messaging_postbacks
-      ]
+      subscribed_fields: webhook_fields
     )
   rescue StandardError => e
-    Rails.logger.debug { "Rescued: #{e.inspect}" }
+    Rails.logger.error("Could not subscribe Facebook page #{page_id} to webhooks: #{e.message}")
     true
   end
 

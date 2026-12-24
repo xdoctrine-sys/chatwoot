@@ -215,6 +215,21 @@ RSpec.describe 'Callbacks API', type: :request do
         expect(inbox.reload.name).to eq('Custom Inbox Name')
       end
 
+      it 'subscribes the page to comments when they are enabled' do
+        create(:installation_config, name: 'ENABLE_META_COMMENTS', value: true)
+        GlobalConfig.clear_cache
+        allow(Facebook::Messenger::Subscriptions).to receive(:subscribe)
+
+        post "/api/v1/accounts/#{account.id}/callbacks/reauthorize_page",
+             headers: admin.create_new_auth_token,
+             params: { inbox_id: inbox.id },
+             as: :json
+
+        expect(Facebook::Messenger::Subscriptions).to have_received(:subscribe).with(hash_including(subscribed_fields: include('feed')))
+      ensure
+        GlobalConfig.clear_cache
+      end
+
       it 'returns unprocessable_entity if no page found' do
         allow(koala_api).to receive(:get_connections).and_return([])
         params = { inbox_id: inbox.id }

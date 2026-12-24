@@ -1,6 +1,12 @@
 class Integrations::Facebook::WebhookServer < Facebook::Messenger::Server
   private
 
+  def trigger(events)
+    MetaComments::WebhookDispatcher.new(object: 'page', entries: events['entry']).perform
+
+    super
+  end
+
   def check_integrity
     if app_secret_for(parsed_body.dig('entry', 0, 'id')).blank?
       Rails.logger.error('Rejected Facebook webhook: FB_APP_SECRET is not configured')

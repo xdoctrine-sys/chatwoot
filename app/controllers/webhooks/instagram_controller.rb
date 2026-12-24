@@ -7,6 +7,7 @@ class Webhooks::InstagramController < ActionController::API
     Rails.logger.info('Instagram webhook received events')
     if meta_payload[:object].to_s.casecmp('instagram').zero?
       entry_params = meta_payload[:entry]
+      MetaComments::WebhookDispatcher.new(object: 'instagram', entries: entry_params).perform
 
       if contains_echo_event?(entry_params)
         # Add delay to prevent race condition where echo arrives before send message API completes

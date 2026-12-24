@@ -25,6 +25,7 @@ import { CONTACT_CONVERSATION_NAVIGATION } from 'dashboard/composables/useContac
 import ReplyBox from './ReplyBox.vue';
 import MessageList from 'next/message/MessageList.vue';
 import ContactConversationLink from './ContactConversationLink.vue';
+import { isPublicCommentConversation } from 'dashboard/helper/channelInbox';
 import Banner from 'dashboard/components/ui/Banner.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -276,6 +277,12 @@ export default {
         additionalAttributes.type === 'instagram_direct_message' &&
         instagramInbox
       );
+    },
+    isPublicComment() {
+      return isPublicCommentConversation(this.currentChat);
+    },
+    commentPostUrl() {
+      return this.currentChat.additional_attributes.referer;
     },
     isInstagramRestrictionBannerVisible() {
       return this.isMetaMessageSendingDisabled && this.isAnInstagramChannel;
@@ -563,6 +570,14 @@ export default {
         :banner-message="replyWindowBannerMessage"
         :href-link="replyWindowLink"
         :href-link-text="replyWindowLinkText"
+      />
+      <Banner
+        v-if="isPublicComment"
+        color-scheme="warning"
+        class="mx-2 mt-2 min-h-12 !h-auto rounded-lg"
+        :banner-message="$t('CONVERSATION.PUBLIC_COMMENT_BANNER')"
+        :href-link="commentPostUrl"
+        :href-link-text="$t('CONVERSATION.PUBLIC_COMMENT_POST_LINK')"
       />
       <Banner
         v-if="hasDuplicateInstagramInbox"

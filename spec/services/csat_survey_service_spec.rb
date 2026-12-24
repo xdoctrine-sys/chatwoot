@@ -17,6 +17,14 @@ describe CsatSurveyService do
       allow(Conversations::ActivityMessageJob).to receive(:perform_later)
     end
 
+    it 'sends no survey to a public comment' do
+      conversation.update!(additional_attributes: { type: 'instagram_comment' })
+
+      service.perform
+
+      expect(csat_template).not_to have_received(:perform)
+    end
+
     context 'when CSAT survey should be sent' do
       before do
         allow(conversation).to receive(:can_reply?).and_return(true)

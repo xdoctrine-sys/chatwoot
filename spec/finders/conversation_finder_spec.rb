@@ -45,6 +45,17 @@ describe ConversationFinder do
         expect(result[:count][:all_count]).to eq(1)
       end
 
+      it 'lists Instagram comments with Instagram and Facebook comments with Messenger' do
+        facebook_comment = create(:conversation, account: account, inbox: inbox, additional_attributes: { type: 'facebook_comment' })
+        instagram_comment = create(:conversation, account: account, inbox: inbox, additional_attributes: { type: 'instagram_comment' })
+        instagram = described_class.new(admin, { inbox_id: inbox.id, messaging_app: 'instagram' }).perform
+        messenger = described_class.new(admin, { inbox_id: inbox.id, messaging_app: 'messenger' }).perform
+
+        expect(instagram[:conversations].map(&:id)).to contain_exactly(instagram_conversation.id, instagram_comment.id)
+        expect(messenger[:conversations].map(&:id)).to include(facebook_comment.id)
+        expect(messenger[:conversations].map(&:id)).not_to include(instagram_comment.id)
+      end
+
       it 'excludes the Instagram conversations for Messenger' do
         result = described_class.new(admin, { inbox_id: inbox.id, messaging_app: 'messenger' }).perform
 

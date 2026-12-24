@@ -6,6 +6,7 @@ import { useAlert } from 'dashboard/composables';
 import { loadScript } from 'dashboard/helper/DOMHelpers';
 import { buildFacebookLoginScopes } from 'dashboard/helper/facebookScopes';
 import * as Sentry from '@sentry/vue';
+import { mapGetters } from 'vuex';
 
 export default {
   components: {
@@ -39,6 +40,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({ globalConfig: 'globalConfig/get' }),
     inboxId() {
       return this.inbox.id;
     },
@@ -46,6 +48,7 @@ export default {
       return buildFacebookLoginScopes({
         includeInstagramScopes:
           this.connectInstagramAccount || !!this.inbox.instagram_id,
+        includeCommentScopes: this.globalConfig.enableMetaComments,
       });
     },
     isBusy() {

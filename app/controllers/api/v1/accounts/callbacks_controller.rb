@@ -74,6 +74,8 @@ class Api::V1::Accounts::CallbacksController < Api::V1::Accounts::BaseController
       fb_page&.update!(user_access_token: @user_access_token, page_access_token: access_token)
       sync_page_details(access_token, fb_page)
       fb_page&.reauthorized!
+      # Adds the comments to the subscription of a page connected before they were enabled
+      fb_page&.subscribe if MetaComments::WebhookDispatcher.enabled?
     rescue StandardError => e
       ChatwootExceptionTracker.new(e).capture_exception
       Rails.logger.error "Error in update_fb_page: #{e.message}"

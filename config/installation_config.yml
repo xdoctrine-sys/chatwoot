@@ -155,6 +155,12 @@
   description: 'Configure this if you want to use a different Facebook API version. Make sure its prefixed with `v`'
   value: 'v18.0'
   locked: false
+- name: ENABLE_META_COMMENTS
+  display_title: 'Enable Facebook and Instagram comments'
+  value: false
+  locked: false
+  description: 'Receive the comments on your posts in the Facebook page inbox and answer them publicly. Your Meta app needs the comment permissions, and each page must be reconnected afterwards.'
+  type: boolean
 - name: ENABLE_MESSENGER_CHANNEL_HUMAN_AGENT
   display_title: 'Enable human agent'
   value: false

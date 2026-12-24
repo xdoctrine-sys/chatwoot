@@ -49,5 +49,16 @@ RSpec.describe Channel::FacebookPage do
 
       channel.subscribe
     end
+
+    it 'subscribes to comments only when they are enabled' do
+      expect(channel.webhook_fields).not_to include('feed')
+
+      create(:installation_config, name: 'ENABLE_META_COMMENTS', value: true)
+      GlobalConfig.clear_cache
+
+      expect(channel.webhook_fields).to include('feed', 'messages')
+    ensure
+      GlobalConfig.clear_cache
+    end
   end
 end
