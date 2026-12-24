@@ -25,6 +25,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    // Lets a healthy page inbox go through the login again, because a page
+    // connected before comments were enabled lacks the comment permissions.
+    connectComments: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -60,12 +66,18 @@ export default {
       // After a load failure there is no usable retry (see preloadSdk), so the
       // action is dropped and the banner asks for a page reload instead.
       if (this.isSDKFailed) return null;
+      if (this.connectComments) {
+        return this.$t('INBOX_MGMT.FACEBOOK_COMMENTS.CONNECT_ACTION');
+      }
       return this.connectInstagramAccount
         ? this.$t('INBOX_MGMT.FACEBOOK_INSTAGRAM.CONNECT_ACTION')
         : null;
     },
     bannerDescription() {
       if (this.isSDKFailed) return this.$t('INBOX_MGMT.FB_SDK_LOAD_FAILED');
+      if (this.connectComments) {
+        return this.$t('INBOX_MGMT.FACEBOOK_COMMENTS.CONNECT_DESCRIPTION');
+      }
       return this.connectInstagramAccount
         ? this.$t('INBOX_MGMT.FACEBOOK_INSTAGRAM.CONNECT_DESCRIPTION')
         : null;
@@ -177,7 +189,8 @@ export default {
 
 <template>
   <InboxReconnectionRequired
-    class="mx-6"
+    :class="{ 'mx-6': !connectComments }"
+    :color="connectComments ? 'blue' : 'ruby'"
     :is-loading="isBusy"
     :action-label="bannerActionLabel"
     :description="bannerDescription"
