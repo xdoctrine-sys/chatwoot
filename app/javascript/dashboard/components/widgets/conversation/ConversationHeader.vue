@@ -7,10 +7,14 @@ import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
 import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import MoreActions from './MoreActions.vue';
-import Avatar from 'next/avatar/Avatar.vue';
+import ContactChannelAvatar from './ContactChannelAvatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
 import ConversationCallButton from './ConversationCallButton.vue';
 import wootConstants from 'dashboard/constants/globals';
+import {
+  getChannelFilters,
+  getConversationInbox,
+} from 'dashboard/helper/channelInbox';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
 import { snoozedReopenTime } from 'dashboard/helper/snoozeHelpers';
 import { useInbox } from 'dashboard/composables/useInbox';
@@ -89,8 +93,12 @@ const inbox = computed(() => {
   return store.getters['inboxes/getInbox'](inboxId);
 });
 
-const hasMultipleInboxes = computed(
-  () => store.getters['inboxes/getInboxes'].length > 1
+const channelInbox = computed(() =>
+  getConversationInbox(inbox.value, props.chat)
+);
+
+const showChannel = computed(
+  () => getChannelFilters(store.getters['inboxes/getInboxes']).length > 1
 );
 
 const hasSlaPolicyId = computed(
@@ -120,14 +128,8 @@ const copyConversationId = async () => {
         :back-url="backButtonUrl"
         class="me-2"
       />
-      <Avatar
-        :name="currentContact.name"
-        :src="currentContact.thumbnail"
-        :size="32"
-        :status="currentContact.availability_status"
-        hide-offline-status
-      />
-      <div class="flex flex-col items-start min-w-0 ms-2 overflow-hidden">
+      <ContactChannelAvatar :contact="currentContact" :inbox="channelInbox" />
+      <div class="flex flex-col items-start min-w-0 ms-3 overflow-hidden">
         <div class="flex flex-row items-center max-w-full gap-1 p-0 m-0">
           <span
             class="text-sm font-medium truncate leading-tight text-n-slate-12"
@@ -147,8 +149,8 @@ const copyConversationId = async () => {
           >
             {{ `#${chat.id}` }}
           </button>
-          <span v-if="hasMultipleInboxes">•</span>
-          <InboxName v-if="hasMultipleInboxes" :inbox="inbox" class="!mx-0" />
+          <span v-if="showChannel">•</span>
+          <InboxName v-if="showChannel" :inbox="channelInbox" class="!mx-0" />
           <span v-if="mailSubject">•</span>
           <span
             v-if="mailSubject"

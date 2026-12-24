@@ -58,6 +58,28 @@ describe('#findPendingMessageIndex', () => {
 });
 
 describe('#applyPageFilters', () => {
+  describe('#filter-messaging-app', () => {
+    const messenger = { status: 'open', additional_attributes: {} };
+    const instagram = {
+      status: 'open',
+      additional_attributes: { type: 'instagram_direct_message' },
+    };
+
+    it.each([
+      ['instagram', false, true],
+      ['messenger', true, false],
+      [undefined, true, true],
+    ])(
+      'with %s keeps Messenger: %s, Instagram: %s',
+      (messagingApp, keepsMessenger, keepsInstagram) => {
+        const filters = { status: 'open', messagingApp };
+
+        expect(applyPageFilters(messenger, filters)).toBe(keepsMessenger);
+        expect(applyPageFilters(instagram, filters)).toBe(keepsInstagram);
+      }
+    );
+  });
+
   describe('#filter-team', () => {
     it('returns true if conversation has team and team filter is active', () => {
       const filters = {

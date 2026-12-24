@@ -2,6 +2,7 @@
 import { computed, ref, watch, inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { getConversationInbox } from 'dashboard/helper/channelInbox';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import ConversationCard from './widgets/conversation/ConversationCard.vue';
 import ConversationCardExpanded from 'dashboard/components-next/Conversation/ConversationCard/ConversationCardExpanded.vue';
@@ -68,7 +69,11 @@ const isActiveChat = computed(() => currentChat.value.id === props.source.id);
 
 const inbox = computed(() => {
   const inboxId = props.source.inbox_id;
-  return inboxId ? store.getters['inboxes/getInbox'](inboxId) : {};
+  if (!inboxId) return {};
+  return getConversationInbox(
+    store.getters['inboxes/getInbox'](inboxId),
+    props.source
+  );
 });
 
 const showInboxName = computed(

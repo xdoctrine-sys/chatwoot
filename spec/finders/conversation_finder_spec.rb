@@ -33,6 +33,26 @@ describe ConversationFinder do
       end
     end
 
+    context 'with messaging app' do
+      let!(:instagram_conversation) do
+        create(:conversation, account: account, inbox: inbox, additional_attributes: { type: 'instagram_direct_message' })
+      end
+
+      it 'returns only the Instagram conversations' do
+        result = described_class.new(admin, { inbox_id: inbox.id, messaging_app: 'instagram' }).perform
+
+        expect(result[:conversations].map(&:id)).to eq([instagram_conversation.id])
+        expect(result[:count][:all_count]).to eq(1)
+      end
+
+      it 'excludes the Instagram conversations for Messenger' do
+        result = described_class.new(admin, { inbox_id: inbox.id, messaging_app: 'messenger' }).perform
+
+        expect(result[:conversations].map(&:id)).not_to include(instagram_conversation.id)
+        expect(result[:count][:all_count]).to eq(4)
+      end
+    end
+
     context 'with inbox' do
       let!(:restricted_conversation) { create(:conversation, account: account, inbox_id: restricted_inbox.id) }
 

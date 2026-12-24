@@ -9,6 +9,7 @@ class ConversationApi extends ApiClient {
   get(
     {
       inboxId,
+      messagingApp,
       status,
       assigneeType,
       page,
@@ -24,6 +25,7 @@ class ConversationApi extends ApiClient {
       signal: options.signal,
       params: {
         inbox_id: inboxId,
+        messaging_app: messagingApp,
         team_id: teamId,
         status,
         assignee_type: assigneeType,
@@ -103,10 +105,19 @@ class ConversationApi extends ApiClient {
     return axios.post(`${this.url}/${conversationId}/unmute`);
   }
 
-  meta({ inboxId, status, assigneeType, labels, teamId, conversationType }) {
+  meta({
+    inboxId,
+    messagingApp,
+    status,
+    assigneeType,
+    labels,
+    teamId,
+    conversationType,
+  }) {
     return axios.get(`${this.url}/meta`, {
       params: {
         inbox_id: inboxId,
+        messaging_app: messagingApp,
         status,
         assignee_type: assigneeType,
         labels,

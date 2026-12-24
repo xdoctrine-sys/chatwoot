@@ -4,7 +4,7 @@ import ChannelLeaf from '../ChannelLeaf.vue';
 import SidebarCollapsedPopover from '../SidebarCollapsedPopover.vue';
 
 vi.mock('dashboard/composables/store', () => ({
-  useMapGetter: () => ref(false),
+  useMapGetter: getter => ref(getter === 'inboxes/getInboxes' ? [] : false),
 }));
 
 vi.mock('vue-router', () => ({
@@ -51,6 +51,34 @@ describe('ChannelLeaf', () => {
     expect(
       wrapper.get('[data-test-id="channel-identifier"]').attributes('dir')
     ).toBe('auto');
+  });
+
+  it('names a messaging app inbox after its channel', () => {
+    const wrapper = mountChannelLeaf({
+      label: 'Dar Estate',
+      inbox: { name: 'Dar Estate', channel_type: 'Channel::FacebookPage' },
+    });
+
+    const label = wrapper.get('[data-test-id="channel-leaf-label"]');
+
+    expect(label.text()).toBe('INBOX_MGMT.CHANNELS.MESSENGER');
+    expect(label.attributes('title')).toBe('Dar Estate');
+  });
+
+  it('keeps the inbox name and shows both icons for a page linked to Instagram', () => {
+    const wrapper = mountChannelLeaf({
+      label: 'Dar Estate',
+      inbox: {
+        name: 'Dar Estate',
+        channel_type: 'Channel::FacebookPage',
+        instagram_id: '178',
+      },
+    });
+
+    expect(wrapper.get('[data-test-id="channel-leaf-label"]').text()).toBe(
+      'Dar Estate'
+    );
+    expect(wrapper.findAll('channel-icon-stub')).toHaveLength(2);
   });
 
   it('exposes the name and identifier from the truncating container', () => {

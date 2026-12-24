@@ -3,6 +3,7 @@ import { computed, ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useConversationRoutePath } from 'dashboard/composables/useConversationRoutePath';
+import { getConversationInbox } from 'dashboard/helper/channelInbox';
 import ConversationCard from 'dashboard/components/widgets/conversation/ConversationCard.vue';
 import ContextMenu from 'dashboard/components/ui/ContextMenu.vue';
 import ConversationContextMenu from 'dashboard/components/widgets/conversation/contextMenu/Index.vue';
@@ -24,6 +25,11 @@ const contactGetter = useMapGetter('contacts/getContact');
 const inboxGetter = useMapGetter('inboxes/getInbox');
 
 const activeInbox = useMapGetter('getSelectedInbox');
+const conversationInbox = conversation =>
+  getConversationInbox(
+    inboxGetter.value(conversation.inbox_id) || {},
+    conversation
+  );
 const inboxesList = useMapGetter('inboxes/getInboxes');
 const showInboxName = computed(
   () => !activeInbox.value && inboxesList.value.length > 1
@@ -114,7 +120,7 @@ onMounted(() => {
         :chat="conversation"
         :current-contact="contactGetter(conversation.meta?.sender?.id) || {}"
         :assignee="conversation.meta?.assignee || {}"
-        :inbox="inboxGetter(conversation.inbox_id) || {}"
+        :inbox="conversationInbox(conversation)"
         :is-active-chat="currentChat.id === conversation.id"
         :show-inbox-name="showInboxName"
         hide-thumbnail

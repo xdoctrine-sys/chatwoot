@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import Icon from 'next/icon/Icon.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import { getInboxIdentifier } from 'dashboard/helper/inbox';
+import { getChannelInboxes } from 'dashboard/helper/channelInbox';
+import { useChannelName } from 'dashboard/composables/useChannelName';
 import SidebarUnreadBadge from './SidebarUnreadBadge.vue';
 
 const props = defineProps({
@@ -25,6 +27,17 @@ const props = defineProps({
   },
 });
 
+const { channelName } = useChannelName(() => props.inbox);
+
+const channelInboxes = computed(() => getChannelInboxes(props.inbox));
+
+// An inbox that holds two messaging apps keeps its own name beside both icons.
+const displayName = computed(() =>
+  channelInboxes.value.length > 1
+    ? props.label
+    : channelName.value || props.label
+);
+
 const IDENTIFIER_SEPARATOR = '·';
 
 const reauthorizationRequired = computed(() => {
@@ -41,15 +54,21 @@ const rowTitle = computed(() =>
 </script>
 
 <template>
-  <span class="size-4 grid place-content-center rounded-full">
-    <ChannelIcon :inbox="inbox" class="size-4" />
+  <span class="flex items-center gap-1 flex-shrink-0">
+    <ChannelIcon
+      v-for="channelInbox in channelInboxes"
+      :key="channelInbox.channel_type"
+      :inbox="channelInbox"
+      use-brand-icon
+      class="size-4"
+    />
   </span>
   <div
     :title="rowTitle"
     class="flex-1 truncate min-w-0"
     data-test-id="channel-leaf-label"
   >
-    {{ label }}
+    {{ displayName }}
     <template v-if="channelIdentifier">
       <span aria-hidden="true" class="text-n-slate-9 mx-0.5">
         {{ IDENTIFIER_SEPARATOR }}

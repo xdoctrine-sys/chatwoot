@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { getLastMessage } from 'dashboard/helper/conversationHelper';
-import Avatar from 'next/avatar/Avatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import ContactChannelAvatar from './ContactChannelAvatar.vue';
 import MessagePreview from './MessagePreview.vue';
 import InboxName from '../InboxName.vue';
 import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
@@ -125,14 +125,11 @@ watch(
       @mouseenter="onThumbnailHover"
       @mouseleave="onThumbnailLeave"
     >
-      <Avatar
+      <ContactChannelAvatar
         v-if="!hideThumbnail"
-        :name="currentContact.name"
-        :src="currentContact.thumbnail"
-        :size="32"
-        :status="currentContact.availability_status"
+        :contact="currentContact"
+        :inbox="inbox"
         :class="!showInboxName ? 'mt-4' : 'mt-8'"
-        hide-offline-status
       >
         <template #overlay="{ size }">
           <label
@@ -144,7 +141,7 @@ watch(
             <Checkbox v-model="selectedModel" />
           </label>
         </template>
-      </Avatar>
+      </ContactChannelAvatar>
     </div>
     <div class="px-0 py-3 flex-1 min-w-0 border-line">
       <div

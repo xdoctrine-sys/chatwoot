@@ -15,6 +15,7 @@ export const getters = {
 // Counts are shared across assignee tabs, pages, and sort orders.
 const getViewKey = ({
   inboxId,
+  messagingApp,
   status,
   labels,
   teamId,
@@ -25,6 +26,7 @@ const getViewKey = ({
     ConversationApi.url,
     queryData || {
       inboxId,
+      messagingApp,
       status,
       labels,
       teamId,

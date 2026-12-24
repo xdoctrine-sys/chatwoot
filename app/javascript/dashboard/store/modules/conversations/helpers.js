@@ -3,6 +3,10 @@ import {
   MESSAGE_TYPE,
 } from 'shared/constants/messages';
 import { CONTENT_TYPES } from 'dashboard/components-next/message/constants.js';
+import {
+  MESSAGING_APPS,
+  isInstagramConversation,
+} from 'dashboard/helper/channelInbox';
 
 export const languageCode = locale => locale?.split(/[-_]/)[0];
 
@@ -65,8 +69,28 @@ export const filterByUnattended = (
     : shouldFilter;
 };
 
+export const filterByMessagingApp = (
+  shouldFilter,
+  messagingApp,
+  conversation
+) => {
+  if (!messagingApp) return shouldFilter;
+  const isOnInstagramFilter = messagingApp === MESSAGING_APPS.INSTAGRAM;
+  return (
+    shouldFilter &&
+    isInstagramConversation(conversation) === isOnInstagramFilter
+  );
+};
+
 export const applyPageFilters = (conversation, filters) => {
-  const { inboxId, status, labels = [], teamId, conversationType } = filters;
+  const {
+    inboxId,
+    messagingApp,
+    status,
+    labels = [],
+    teamId,
+    conversationType,
+  } = filters;
   const {
     status: chatStatus,
     inbox_id: chatInboxId,
@@ -80,6 +104,7 @@ export const applyPageFilters = (conversation, filters) => {
 
   let shouldFilter = filterByStatus(chatStatus, status);
   shouldFilter = filterByInbox(shouldFilter, inboxId, chatInboxId);
+  shouldFilter = filterByMessagingApp(shouldFilter, messagingApp, conversation);
   shouldFilter = filterByTeam(shouldFilter, teamId, chatTeamId);
   shouldFilter = filterByLabel(shouldFilter, labels, chatLabels);
   shouldFilter = filterByUnattended(
