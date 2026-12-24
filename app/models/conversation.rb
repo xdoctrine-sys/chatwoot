@@ -69,6 +69,7 @@ class Conversation < ApplicationRecord
   include SortHandler
   include PushDataHelper
   include ConversationMuteHelpers
+  include PublicCommentConversation
 
   UNREAD_INCOMING_MESSAGES_LIMIT = 10
   CONVERSATION_UPDATED_ADDITIONAL_ATTRIBUTE_KEYS = %w[conversation_language auto_translate_disabled].freeze
@@ -329,7 +330,8 @@ class Conversation < ApplicationRecord
 
     return handle_campaign_status if campaign.present?
 
-    set_active_bot_conversation if inbox.active_bot?
+    # Bots must not answer in public, so a comment goes straight to the agents.
+    set_active_bot_conversation if inbox.active_bot? && !public_comment?
   end
 
   def handle_campaign_status

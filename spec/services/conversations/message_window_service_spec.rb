@@ -1,6 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Conversations::MessageWindowService do
+  it 'has no window for public comments' do
+    stub_request(:post, /graph\.facebook\.com/)
+    channel = create(:channel_facebook_page)
+    conversation = create(:conversation, inbox: channel.inbox, account: channel.account, additional_attributes: { type: 'facebook_comment' })
+    create(:message, account: conversation.account, inbox: channel.inbox, conversation: conversation, created_at: 30.days.ago)
+
+    expect(described_class.new(conversation).can_reply?).to be true
+  end
+
   describe 'on API channels' do
     let!(:api_channel) { create(:channel_api, additional_attributes: {}) }
     let!(:api_channel_with_limit) { create(:channel_api, additional_attributes: { agent_reply_time_window: '12' }) }

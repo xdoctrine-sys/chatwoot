@@ -40,6 +40,8 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
   private
 
   def process_single_entry(entry)
+    return if comment_event?(entry)
+
     if test_event?(entry)
       process_test_event(entry)
       return
@@ -65,6 +67,11 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
 
   def agent_message_via_echo?(messaging)
     messaging[:message].present? && messaging[:message][:is_echo].present?
+  end
+
+  # Comments are handled by Webhooks::MetaCommentsJob
+  def comment_event?(entry)
+    Array(entry[:changes]).any? { |change| MetaComments::InstagramComment.new_comment?(change) }
   end
 
   def test_event?(entry)

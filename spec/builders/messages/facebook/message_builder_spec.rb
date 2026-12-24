@@ -32,6 +32,24 @@ describe Messages::Facebook::MessageBuilder do
       expect(message.content).to eq('facebook message')
     end
 
+    it 'keeps a direct message out of a public comment conversation' do
+      inbox = facebook_channel.inbox
+      contact_inbox = create(:contact_inbox, inbox: inbox, contact: create(:contact, account: inbox.account),
+                                             source_id: incoming_fb_text_message.sender_id)
+      comment = create(:conversation, account: inbox.account, inbox: inbox, contact: contact_inbox.contact, contact_inbox: contact_inbox,
+                                      additional_attributes: { type: 'facebook_comment' })
+      allow(Koala::Facebook::API).to receive(:new).and_return(fb_object)
+      allow(fb_object).to receive(:get_object).and_return({})
+
+      [true, false].each do |single_conversation|
+        inbox.update!(lock_to_single_conversation: single_conversation)
+        described_class.new(incoming_fb_text_message, inbox).perform
+      end
+
+      expect(comment.messages).to be_empty
+      expect(inbox.messages.count).to eq(2)
+    end
+
     it 'uses the full profile name when separate name fields are absent' do
       allow(Koala::Facebook::API).to receive(:new).and_return(fb_object)
       allow(fb_object).to receive(:get_object).and_return({ name: 'Sample Customer' }.with_indifferent_access)

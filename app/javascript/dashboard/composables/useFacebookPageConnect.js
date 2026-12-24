@@ -16,6 +16,7 @@ import { setupFacebookSdk } from 'dashboard/routes/dashboard/settings/inbox/chan
 // later, after activation has expired, and the popup gets blocked.
 export function useFacebookPageConnect() {
   const accountId = useMapGetter('getCurrentAccountId');
+  const globalConfig = useMapGetter('globalConfig/get');
   const isAuthenticating = ref(false);
 
   let sdkSetupPromise = null;
@@ -47,7 +48,11 @@ export function useFacebookPageConnect() {
               : null
           );
         },
-        { scope: buildFacebookLoginScopes() }
+        {
+          scope: buildFacebookLoginScopes({
+            includeCommentScopes: globalConfig.value.enableMetaComments,
+          }),
+        }
       );
     });
 

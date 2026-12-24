@@ -2,6 +2,7 @@ import {
   getChannelFilters,
   getChannelInboxes,
   getConversationInbox,
+  isPublicCommentConversation,
 } from '../channelInbox';
 
 const messenger = { id: 1, channel_type: 'Channel::FacebookPage' };
@@ -26,6 +27,25 @@ describe('channelInbox', () => {
     expect(
       getConversationInbox(pageWithInstagram, { additional_attributes: {} })
     ).toBe(pageWithInstagram);
+  });
+
+  it('shows an Instagram comment as Instagram and marks it public', () => {
+    const comment = { additional_attributes: { type: 'instagram_comment' } };
+
+    expect(getConversationInbox(pageWithInstagram, comment).channel_type).toBe(
+      'Channel::Instagram'
+    );
+    expect(isPublicCommentConversation(comment)).toBe(true);
+    expect(isPublicCommentConversation(instagramConversation)).toBe(false);
+  });
+
+  it('keeps a Facebook comment on the page and marks it public', () => {
+    const comment = { additional_attributes: { type: 'facebook_comment' } };
+
+    expect(getConversationInbox(pageWithInstagram, comment)).toBe(
+      pageWithInstagram
+    );
+    expect(isPublicCommentConversation(comment)).toBe(true);
   });
 
   it('sends a messaging app only for inboxes that hold two apps', () => {

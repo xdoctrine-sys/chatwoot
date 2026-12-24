@@ -126,6 +126,10 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    meta_comments:
+      disabled: 'Facebook and Instagram comments are turned off.'
+      automatic_message: 'Not published: automatic messages are never posted as public comments.'
+      attachments: 'Not published: a public comment reply can only contain text.'
     agents:
       shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
@@ -450,6 +454,7 @@ en:
       instagram_deleted_story_content: This story is no longer available.
       instagram_shared_story_content: 'Shared story'
       instagram_shared_post_content: 'Shared post'
+      comment_without_text: '[Comment without text. Open the post to see it.]'
       deleted: This message was deleted
       whatsapp:
         list_button_label: 'Choose an item'

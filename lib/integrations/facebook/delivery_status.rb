@@ -28,7 +28,7 @@ class Integrations::Facebook::DeliveryStatus
   end
 
   def conversation
-    @conversation ||= ::Conversation.find_by(contact_id: contact.id) if contact.present?
+    @conversation ||= ::Conversation.without_public_comments.find_by(contact_id: contact.id) if contact.present?
   end
 
   def facebook_channel

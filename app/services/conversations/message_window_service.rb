@@ -7,7 +7,8 @@ class Conversations::MessageWindowService
   end
 
   def can_reply?
-    return true if messaging_window.blank?
+    # Public comments can be answered at any time
+    return true if @conversation.public_comment? || messaging_window.blank?
 
     last_message_in_messaging_window?(messaging_window)
   end

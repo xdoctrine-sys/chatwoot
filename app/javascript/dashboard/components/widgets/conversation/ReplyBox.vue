@@ -21,6 +21,7 @@ import CopilotReplyBottomPanel from 'dashboard/components/widgets/WootWriter/Cop
 import ArticleSearchPopover from 'dashboard/routes/dashboard/helpcenter/components/ArticleSearch/SearchPopover.vue';
 import CopilotEditorSection from './CopilotEditorSection.vue';
 import MessageSignatureMissingAlert from './MessageSignatureMissingAlert.vue';
+import { isPublicCommentConversation } from 'dashboard/helper/channelInbox';
 import ReplyBoxBanner from './ReplyBoxBanner.vue';
 import QuotedEmailPreview from './QuotedEmailPreview.vue';
 import { REPLY_EDITOR_MODES } from 'dashboard/components/widgets/WootWriter/constants';
@@ -408,6 +409,8 @@ export default {
       return MESSAGE_MAX_LENGTH.GENERAL;
     },
     showFileUpload() {
+      if (isPublicCommentConversation(this.currentChat)) return false;
+
       const { image_send: imageSend } =
         this.currentChat?.additional_attributes?.tiktok_capabilities ?? {};
       const tiktokAttachmentSupported = imageSend ?? true;
