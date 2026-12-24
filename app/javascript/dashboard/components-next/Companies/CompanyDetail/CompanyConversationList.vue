@@ -8,6 +8,7 @@ import { conversationUrl, frontendURL } from 'dashboard/helper/URLHelper';
 import { groupByDay } from 'dashboard/components-next/Companies/helpers/companyHelper';
 
 import Button from 'dashboard/components-next/button/Button.vue';
+import { getConversationInbox } from 'dashboard/helper/channelInbox';
 import ConversationCardExpanded from 'dashboard/components-next/Conversation/ConversationCard/ConversationCardExpanded.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
@@ -35,7 +36,10 @@ const conversationContact = conversation => {
 };
 
 const conversationInbox = conversation =>
-  inboxById.value(conversation.inbox_id) || {};
+  getConversationInbox(
+    inboxById.value(conversation.inbox_id) || {},
+    conversation
+  );
 
 const openConversation = (conversation, event) => {
   const path = frontendURL(

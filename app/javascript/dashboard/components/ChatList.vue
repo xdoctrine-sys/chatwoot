@@ -12,6 +12,7 @@ import ConversationList from './ConversationList.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
+import ChannelFilterTabs from './widgets/ChannelFilterTabs.vue';
 import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
@@ -38,6 +39,7 @@ import { useConversationRequiredAttributes } from 'dashboard/composables/useConv
 
 import { emitter } from 'shared/helpers/mitt';
 
+import { getChannelFilters } from 'dashboard/helper/channelInbox';
 import wootConstants from 'dashboard/constants/globals';
 import advancedFilterOptions from './widgets/conversation/advancedFilterItems';
 import filterQueryGenerator from '../helper/filterQueryGenerator.js';
@@ -80,6 +82,7 @@ const { buildConversationPath, buildConversationListPath } =
 const resolveAttributesModalRef = ref(null);
 
 const activeAssigneeTab = ref(wootConstants.ASSIGNEE_TYPE.ME);
+const activeChannelKey = ref('');
 const activeStatus = ref(wootConstants.STATUS_TYPE.OPEN);
 const sortOptions = useMapGetter('getConversationSortOptions');
 const accountUIFlags = useMapGetter('accounts/getUIFlags');
@@ -204,6 +207,24 @@ const showAssigneeInConversationCard = computed(() => {
   );
 });
 
+const channelFilters = computed(() => getChannelFilters(inboxesList.value));
+
+const showChannelFilter = computed(
+  () =>
+    channelFilters.value.length > 1 &&
+    !hasAppliedFiltersOrActiveFolders.value &&
+    !props.conversationInbox &&
+    !props.label &&
+    !props.teamId &&
+    !props.conversationType
+);
+
+const activeChannel = computed(() =>
+  showChannelFilter.value
+    ? channelFilters.value.find(({ key }) => key === activeChannelKey.value)
+    : undefined
+);
+
 const currentPageFilterKey = computed(() => {
   return hasAppliedFiltersOrActiveFolders.value
     ? 'appliedFilters'
@@ -258,7 +279,8 @@ const conversationListPagination = computed(() => {
 
 const conversationFilters = computed(() => {
   return {
-    inboxId: props.conversationInbox ? props.conversationInbox : undefined,
+    inboxId: props.conversationInbox || activeChannel.value?.inbox.id,
+    messagingApp: activeChannel.value?.messagingApp,
     assigneeType: activeAssigneeTab.value,
     status: activeStatus.value,
     sortBy: activeSortBy.value,
@@ -651,6 +673,11 @@ function updateAssigneeTab(selectedTab) {
   }
 }
 
+function onChannelFilterChange(key) {
+  activeChannelKey.value = key;
+  resetAndFetchData();
+}
+
 function onBasicFilterChange(value, type) {
   if (type === 'status') {
     activeStatus.value = value;
@@ -968,6 +995,13 @@ watch(appliedFilters, () => resetBulkActions());
       :custom-views-id="foldersId"
       :open-last-item-after-delete="openLastItemAfterDeleteInFolder"
       @close="onCloseDeleteFoldersModal"
+    />
+
+    <ChannelFilterTabs
+      v-if="showChannelFilter"
+      :channels="channelFilters"
+      :active-key="activeChannel?.key"
+      @change="onChannelFilterChange"
     />
 
     <ChatTypeTabs

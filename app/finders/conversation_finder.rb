@@ -2,6 +2,7 @@ class ConversationFinder
   attr_reader :current_user, :current_account, :params
 
   DEFAULT_STATUS = 'open'.freeze
+  INSTAGRAM_CONVERSATION_TYPE = 'instagram_direct_message'.freeze
   # assumptions
   # inbox_id if not given, take from all conversations, else specific to inbox
   # assignee_type if not given, take 'all'
@@ -93,6 +94,7 @@ class ConversationFinder
       current_user,
       current_account
     ).perform
+    filter_by_messaging_app if params[:messaging_app]
     filter_by_conversation_type if params[:conversation_type]
     @conversations
   end
@@ -107,6 +109,19 @@ class ConversationFinder
       @conversations = @conversations.assigned
     end
     @conversations
+  end
+
+  # A Facebook page inbox can hold both Messenger and Instagram conversations.
+  def filter_by_messaging_app
+    additional_attributes = Conversation.arel_table[:additional_attributes]
+    source_type = Arel::Nodes::InfixOperation.new('->>', additional_attributes, Arel::Nodes.build_quoted('type'))
+
+    case params[:messaging_app]
+    when 'instagram'
+      @conversations = @conversations.where(source_type.eq(INSTAGRAM_CONVERSATION_TYPE))
+    when 'messenger'
+      @conversations = @conversations.where(source_type.is_distinct_from(INSTAGRAM_CONVERSATION_TYPE))
+    end
   end
 
   def filter_by_conversation_type
