@@ -2,6 +2,10 @@
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 
 defineProps({
+  color: {
+    type: String,
+    default: 'ruby',
+  },
   actionLabel: {
     type: String,
     default: null,
@@ -21,7 +25,7 @@ const emit = defineEmits(['reauthorize']);
 
 <template>
   <Banner
-    color="ruby"
+    :color="color"
     :action-label="actionLabel || $t('INBOX_MGMT.CLICK_TO_RECONNECT')"
     :is-loading="isLoading"
     @action="emit('reauthorize')"

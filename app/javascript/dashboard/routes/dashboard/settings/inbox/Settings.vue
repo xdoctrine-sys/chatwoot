@@ -140,6 +140,7 @@ export default {
       accountId: 'getCurrentAccountId',
       currentRole: 'getCurrentRole',
       isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
+      globalConfig: 'globalConfig/get',
       isOnChatwootCloud: 'globalConfig/isOnChatwootCloud',
       isMetaMessageSendingDisabled: 'globalConfig/isMetaMessageSendingDisabled',
       uiFlags: 'inboxes/getUIFlags',
@@ -420,6 +421,14 @@ export default {
         this.currentRole === 'administrator' &&
         !this.inbox.reauthorization_required &&
         !this.inbox.instagram_id
+      );
+    },
+    facebookCommentsConnectAvailable() {
+      return (
+        this.isAFacebookInbox &&
+        this.currentRole === 'administrator' &&
+        !this.inbox.reauthorization_required &&
+        this.globalConfig.enableMetaComments
       );
     },
     googleUnauthorized() {
@@ -1077,6 +1086,13 @@ export default {
                 disabled
                 class="!mb-0"
               />
+            </SettingsFieldSection>
+
+            <SettingsFieldSection
+              v-if="facebookCommentsConnectAvailable"
+              :label="$t('INBOX_MGMT.FACEBOOK_COMMENTS.LABEL')"
+            >
+              <FacebookReauthorize :inbox="inbox" connect-comments />
             </SettingsFieldSection>
 
             <SettingsFieldSection

@@ -33,4 +33,34 @@ describe('Inbox Settings', () => {
 
     expect(result).toBe(false);
   });
+
+  describe('Facebook comments connection', () => {
+    const computeCommentsConnect = overrides =>
+      Settings.computed.facebookCommentsConnectAvailable.call({
+        isAFacebookInbox: true,
+        currentRole: 'administrator',
+        inbox: { reauthorization_required: false },
+        globalConfig: { enableMetaComments: true },
+        ...overrides,
+      });
+
+    it('is offered to administrators of a connected page inbox', () => {
+      expect(computeCommentsConnect()).toBe(true);
+    });
+
+    it.each([
+      [
+        'comments are disabled',
+        { globalConfig: { enableMetaComments: false } },
+      ],
+      ['the user is an agent', { currentRole: 'agent' }],
+      ['the inbox is not a Facebook page', { isAFacebookInbox: false }],
+      [
+        'the disconnected banner is already shown',
+        { inbox: { reauthorization_required: true } },
+      ],
+    ])('is hidden when %s', (_, overrides) => {
+      expect(computeCommentsConnect(overrides)).toBe(false);
+    });
+  });
 });

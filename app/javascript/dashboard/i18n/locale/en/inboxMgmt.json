@@ -1517,6 +1517,11 @@
       "CONNECT_ACTION": "Connect Instagram",
       "CONNECT_DESCRIPTION": "Connect the Instagram account linked to this Facebook page so Instagram conversations arrive in this inbox."
     },
+    "FACEBOOK_COMMENTS": {
+      "LABEL": "Public comments",
+      "CONNECT_ACTION": "Reconnect page",
+      "CONNECT_DESCRIPTION": "Reconnect this Facebook page once and accept the comment permissions so public comments arrive in this inbox."
+    },
     "PRE_CHAT_FORM": {
       "DESCRIPTION": "Pre chat forms enable you to capture user information before they start conversation with you.",
       "SET_FIELDS": "Pre chat form fields",
